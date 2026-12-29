@@ -62,11 +62,21 @@ bool Popup::Render(float &offset_y, const std::function<void()> &render_content)
     auto dismissed = false;
     if (ImGui::Begin(("##Popup" + id).c_str(), nullptr, flags))
     {
+        /* drawn before the content, so that it can tell that the button is hovered */
+        const auto content_position = ImGui::GetCursorPos();
+        const auto close_size = ImGui::GetFrameHeight();
+        const auto close_x = window_width - close_size - ImGui::GetStyle().WindowPadding.x;
+        ImGui::SetCursorPos(ImVec2(close_x, content_position.y));
+        ImGui::Button("X", ImVec2(close_size, close_size)); /* a click anywhere dismisses, this one too */
+        ImGui::SetCursorPos(content_position);
+
         render_icon(icon, icon_letter, color);
         ImGui::SameLine();
         ImGui::BeginGroup();
-        ImGui::PushTextWrapPos(0.0f);
+        ImGui::PushTextWrapPos(close_x - ImGui::GetStyle().ItemSpacing.x);
         ImGui::TextColored(color, "%s", title.c_str());
+        ImGui::PopTextWrapPos();
+        ImGui::PushTextWrapPos(0.0f);
         render_content();
         ImGui::PopTextWrapPos();
         ImGui::EndGroup();
